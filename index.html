@@ -6,7 +6,6 @@
 <title>Admin - RUNNER</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <style>
   :root{
     --bg: #AFCCEA; --bg-deep: #8FB7E0; --card: #F5F9FD; --card-line: #DCE7F3;
@@ -21,12 +20,16 @@
     display:flex; justify-content:center; padding: 28px 16px 60px;
   }
   .wrap{ width:100%; max-width:520px; }
-  .eyebrow{ text-align:center; font-size:12px; letter-spacing:.18em; text-transform:uppercase; color:var(--ink-dim); font-weight:600; margin-bottom:18px; }
+  .eyebrow{
+    text-align:center; font-size:12px; letter-spacing:.18em; text-transform:uppercase;
+    color:var(--ink-dim); font-weight:600; margin-bottom:18px;
+  }
 
   .tab-row{ display:flex; gap:8px; margin-bottom:14px; }
   .tab-btn{
-    flex:1; padding:12px 6px; border-radius:12px; border:1px solid var(--card-line);
-    background:var(--card); color:var(--ink-dim); font-size:13px; font-weight:700; font-family:inherit; cursor:pointer;
+    flex:1; padding:12px; border-radius:12px; border:1px solid var(--card-line);
+    background:var(--card); color:var(--ink-dim); font-size:14px; font-weight:700;
+    font-family:inherit; cursor:pointer;
   }
   .tab-btn.active{ background:var(--teal); color:#fff; border-color:var(--teal); }
   .card{ background:var(--card); border:1px solid var(--card-line); border-radius:20px; padding:22px; margin-bottom:16px; }
@@ -47,22 +50,36 @@
   .msg{ font-size:13px; font-weight:600; margin:-8px 0 14px; display:none; }
   .msg.error{ color:var(--red); }
   .msg.success{ color:var(--green); }
-  .gps-box{ background:#EDF3FA; border-radius:12px; padding:12px 14px; margin-bottom:16px; font-size:13px; color:var(--ink-dim); font-family:'Space Grotesk', sans-serif; }
+  .gps-box{
+    background:#EDF3FA; border-radius:12px; padding:12px 14px; margin-bottom:16px;
+    font-size:13px; color:var(--ink-dim); font-family:'Space Grotesk', sans-serif;
+  }
   .gps-box.got{ color:var(--green); font-weight:700; }
-  .preview{ width:100%; max-height:220px; object-fit:cover; border-radius:12px; margin-bottom:16px; display:none; }
+  .preview{
+    width:100%; max-height:220px; object-fit:cover; border-radius:12px; margin-bottom:16px; display:none;
+  }
   .hidden{ display:none !important; }
-  .list-item{ display:flex; align-items:center; gap:12px; padding:10px 0; border-bottom:1px solid var(--card-line); font-size:13.5px; }
+  /* ---- Theme tab ---- */
+  .theme-hint{ font-size:12.5px; color:var(--ink-dim); line-height:1.5; margin-bottom:14px; }
+  .theme-grid{ display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:10px; margin-bottom:14px; }
+  .theme-opt{ position:relative; border:2px solid var(--card-line); background:var(--card); border-radius:16px; padding:10px; cursor:pointer; }
+  .theme-opt.selected{ border-color:var(--teal); background:var(--teal-dim); }
+  .theme-opt .tick{ display:none; position:absolute; top:10px; right:10px; width:22px; height:22px; border-radius:50%; background:var(--teal); color:#fff; font-size:13px; font-weight:700; align-items:center; justify-content:center; z-index:2; }
+  .theme-opt.selected .tick{ display:flex; }
+  .theme-name{ font-size:15px; font-weight:700; margin:10px 2px 2px; }
+  .theme-sub{ font-size:12px; color:var(--ink-dim); margin:0 2px 2px; }
+  .theme-thumb{ position:relative; overflow:hidden; width:100%; height:150px; border-radius:12px; background:linear-gradient(#C3D8EE,#93B4DE); border:1px solid var(--card-line); }
+  .theme-thumb .tt-logo{ position:absolute; left:50%; margin-left:-17px; top:10px; width:34px; height:34px; border-radius:8px; background:var(--teal); opacity:.85; }
+  .theme-thumb .tt-card{ position:absolute; left:12px; right:12px; top:52px; height:62px; border-radius:10px; background:var(--card); border:1px solid var(--card-line); }
+  .theme-thumb .tt-card i{ display:block; margin:8px 8px 0; height:8px; border-radius:4px; background:#EDF3FA; }
+  .theme-thumb .tt-card b{ display:block; margin:8px 8px 0; height:12px; border-radius:6px; background:var(--teal); }
+  .list-item{
+    display:flex; align-items:center; gap:12px; padding:10px 0; border-bottom:1px solid var(--card-line);
+    font-size:13.5px;
+  }
   .list-item:last-child{ border-bottom:none; }
   .list-item img{ width:40px; height:40px; border-radius:8px; object-fit:cover; flex-shrink:0; background:var(--teal-dim); }
-  .list-order{
-    width:26px; height:26px; border-radius:50%; flex-shrink:0; display:flex; align-items:center; justify-content:center;
-    font-family:'Space Grotesk', sans-serif; font-weight:700; font-size:12px; background:var(--teal); color:#fff;
-  }
-  .list-order.none{ background:#EEF1F5; color:#8A97A6; }
   .list-id{ font-family:'Space Grotesk', sans-serif; font-weight:700; color:var(--teal); }
-  .route-order-input{
-    width:56px !important; flex-shrink:0; margin-bottom:0 !important; padding:8px !important; text-align:center;
-  }
 
   /* ---- Report tab ---- */
   .btn-export{ background:var(--green); }
@@ -81,28 +98,70 @@
   table{ width:100%; border-collapse:collapse; font-size:12.5px; }
   th, td{ padding:8px 7px; text-align:left; border-bottom:1px solid var(--card-line); white-space:nowrap; }
   th{ color:var(--ink-dim); font-weight:700; font-size:11px; text-transform:uppercase; }
+  td.caption-cell{ white-space:normal; max-width:150px; }
   .status-pill{ padding:3px 8px; border-radius:20px; font-size:11px; font-weight:700; }
   .status-playing{ background:var(--teal-dim); color:var(--teal); }
   .status-success{ background:#D9F2E4; color:var(--green); }
   .status-failed{ background:#FBE1DD; color:var(--red); }
 
-  /* ---- Rounds settings tab ---- */
-  .rounds-current{
-    text-align:center; background:#EDF3FA; border-radius:14px; padding:18px; margin-bottom:16px;
+  /* ---- หน้าต่างเลือกช่วง Export ---- */
+  .modal-backdrop{
+    position:fixed; inset:0; z-index:50; background:rgba(34,52,73,.5);
+    display:flex; align-items:center; justify-content:center; padding:18px;
   }
-  .rounds-current .num{ font-family:'Space Grotesk', sans-serif; font-size:32px; font-weight:800; color:var(--teal); }
-  .rounds-current .lbl{ font-size:12px; color:var(--ink-dim); margin-top:2px; }
-  .route-preview-item{
-    display:flex; align-items:center; gap:10px; padding:8px 0; border-bottom:1px solid var(--card-line); font-size:13px;
+  .modal-card{
+    width:100%; max-width:380px; background:var(--card); border-radius:20px; padding:20px;
+    box-shadow:0 12px 40px rgba(34,52,73,.3);
   }
-  .route-preview-item:last-child{ border-bottom:none; }
+  .modal-title{ font-size:17px; font-weight:800; margin-bottom:14px; }
+  .opt{
+    display:block; border:2px solid var(--card-line); border-radius:14px; padding:12px 14px;
+    margin-bottom:10px; cursor:pointer; background:#fff;
+  }
+  .opt.selected{ border-color:var(--teal); background:var(--teal-dim); }
+  .opt-head{ display:flex; align-items:center; gap:10px; font-size:14.5px; font-weight:700; margin:0; color:var(--ink); }
+  .opt-head input[type="radio"]{ width:auto; margin:0; padding:0; accent-color:var(--teal); }
+  .opt-sub{ font-size:12.5px; color:var(--ink-dim); margin:4px 0 0 28px; font-weight:500; }
+  .opt-fields{ display:flex; gap:8px; align-items:center; margin:10px 0 0 28px; }
+  .opt-fields input[type="date"]{ flex:1; min-width:0; margin:0; padding:9px 8px; font-size:14px; }
+  .opt-fields span{ color:var(--ink-dim); font-size:13px; }
+  .modal-hint{ font-size:12.5px; font-weight:700; margin:2px 0 14px; min-height:18px; color:var(--teal); }
+  .modal-actions{ display:flex; gap:10px; }
+  .modal-actions button{ flex:1; padding:12px; font-size:15px; margin:0; }
+  .btn-cancel{ background:#EEF1F5; color:var(--ink-dim); }
+
+  /* ---- แก้ไขข้อมูลผู้เล่น (ปุ่มในตาราง + หน้าต่างแก้ไข) ---- */
+  .row-edit-btn{ width:auto; padding:5px 9px; font-size:13px; border-radius:8px; background:var(--teal-dim); color:var(--teal); }
+  .modal-card.tall{ max-height:92vh; overflow-y:auto; }
+  .edit-info{ font-size:12.5px; color:var(--ink-dim); margin:-6px 0 14px; line-height:1.5; }
+  .edit-warn{ font-size:12px; font-weight:700; color:var(--amber); margin:0 0 12px; }
+  .conflict-warn{ background:#FBE1DD; color:var(--red); border-radius:12px; padding:10px 12px; font-size:12.5px; font-weight:700; line-height:1.5; margin:-8px 0 14px; }
+
+  .route-item{ border:1px solid var(--card-line); border-radius:14px; padding:12px; margin-bottom:10px; background:#fff; }
+  .route-item.off{ opacity:.6; }
+  .route-head{ display:flex; align-items:center; gap:8px; justify-content:space-between; margin-bottom:6px; }
+  .route-name{ font-weight:800; font-size:15px; }
+  .route-meta{ font-size:12.5px; color:var(--ink-dim); line-height:1.6; }
+  .route-actions{ display:flex; gap:8px; margin-top:10px; }
+  .route-actions button{ flex:1; padding:8px; font-size:13px; border-radius:9px; margin:0; }
+  .btn-light{ background:var(--teal-dim); color:var(--teal); }
+  .btn-danger{ background:#FBE1DD; color:var(--red); }
+  .warn-box{ background:#FBE9C8; color:#8A5A12; border-radius:12px; padding:10px 12px; font-size:12.5px; font-weight:700; line-height:1.5; margin-bottom:14px; }
+  .chips{ display:flex; flex-direction:column; gap:6px; margin-bottom:12px; }
+  .chip{ display:flex; align-items:center; gap:8px; background:#EDF3FA; border-radius:10px; padding:8px 10px; font-size:13.5px; font-weight:600; }
+  .chip .no{ width:24px; height:24px; border-radius:50%; background:var(--teal); color:#fff; display:flex; align-items:center; justify-content:center; font-size:12px; font-weight:800; flex-shrink:0; }
+  .chip .nm{ flex:1; min-width:0; }
+  .chip button{ width:auto; padding:4px 8px; font-size:13px; border-radius:7px; margin:0; background:#fff; color:var(--ink-dim); }
+  .toggle-pill{ width:auto; padding:5px 12px; font-size:12px; border-radius:20px; margin:0; }
+  .toggle-pill.on{ background:#D9F2E4; color:var(--green); }
+  .toggle-pill.off{ background:#EEF1F5; color:var(--ink-dim); }
+  .hidden{ display:none !important; }
 </style>
 </head>
 <body>
 <div class="wrap">
-  <div class="eyebrow">RUNNER — Admin Panel</div>
+  <div class="eyebrow">Admin Panel · RUNNER (ทดลอง)</div>
 
-  <!-- PASSWORD GATE -->
   <div id="gateCard" class="card">
     <label for="pwInput">รหัสผ่าน Admin</label>
     <input id="pwInput" type="password" placeholder="กรอกรหัสผ่าน" inputmode="numeric">
@@ -110,682 +169,251 @@
     <button id="unlockBtn" class="btn-primary">เข้าสู่ระบบ</button>
   </div>
 
-  <!-- TABS -->
   <div id="tabRow" class="tab-row hidden">
-    <button id="tabAddBtn" class="tab-btn active" type="button">➕ จุดเช็คอิน &amp; รอบ</button>
-    <button id="tabReportBtn" class="tab-btn" type="button">📊 Report</button>
+    <button id="tabRouteBtn" class="tab-btn active" type="button">🛣️ เส้นทาง (Route)</button>
+    <button id="tabReportBtn" class="tab-btn" type="button">📊 รายงาน</button>
   </div>
 
-  <!-- ROUNDS SETTING (รวมอยู่แท็บเดียวกับจุดเช็คอิน) -->
-  <div id="roundsCard" class="card hidden">
-    <label>จำนวนรอบที่ต้องทำให้ครบ</label>
-    <div style="display:flex; gap:10px; align-items:center; margin-bottom:6px;">
-      <div class="rounds-current" style="flex:0 0 96px; margin-bottom:0; padding:10px;">
-        <div class="num" id="currentRoundsNum" style="font-size:26px;">-</div>
-        <div class="lbl">รอบ (ตอนนี้)</div>
+  <!-- ROUTE TAB -->
+  <div id="routeTab" class="hidden">
+    <div class="card">
+      <div id="routeWarn" class="warn-box hidden"></div>
+      <label id="routeCount" style="margin-bottom:12px;">เส้นทางทั้งหมด</label>
+      <div id="routeList"></div>
+      <button id="newRouteBtn" class="btn-secondary" type="button">➕ เพิ่มเส้นทางใหม่</button>
+    </div>
+
+    <div id="formCard" class="card hidden">
+      <div id="formTitle" style="font-weight:800; margin-bottom:14px;">เพิ่มเส้นทางใหม่</div>
+      <label for="rName">ชื่อเส้นทาง</label>
+      <input id="rName" type="text" maxlength="40" placeholder="เช่น เส้นทางลานหน้าตึก" autocomplete="off">
+
+      <label for="rLaps">จำนวนรอบต่อเกม</label>
+      <select id="rLaps"><option>3</option><option>4</option><option>5</option></select>
+
+      <label>ลำดับจุดที่ต้องเช็คอิน (3-4 จุด เรียงตามที่ผู้เล่นต้องเดิน)</label>
+      <div id="chips" class="chips"></div>
+      <select id="cpPicker"></select>
+      <button id="addCpBtn" class="btn-secondary" type="button">➕ เพิ่มจุดนี้ต่อท้ายลำดับ</button>
+
+      <div id="formError" class="msg error"></div>
+      <div id="formSuccess" class="msg success"></div>
+      <div class="route-actions">
+        <button id="cancelFormBtn" class="btn-light" type="button">ยกเลิก</button>
+        <button id="saveRouteBtn" class="btn-primary" type="button">💾 บันทึกเส้นทาง</button>
       </div>
-      <input id="roundsInput" type="number" min="1" placeholder="ตั้งใหม่ เช่น 3" style="margin-bottom:0; flex:1;">
-      <button id="saveRoundsBtn" class="btn-primary" style="width:auto; padding:13px 16px; white-space:nowrap;">💾 บันทึก</button>
     </div>
-    <div id="roundsMsg" class="msg" style="margin:8px 0 0;"></div>
-  </div>
-
-  <!-- ปุ่มเพิ่มพิกัด (ฟอร์มซ่อนอยู่จนกว่าจะกด หรือกดแก้ไขจุดในรายการ) -->
-  <div id="addBar" class="hidden">
-    <button id="openFormBtn" class="btn-primary" type="button" style="margin-bottom:10px;">➕ เพิ่มพิกัดจุดเช็คอิน</button>
-    <div id="addBarMsg" class="msg success" style="margin:0 0 12px;"></div>
-  </div>
-
-  <!-- ADD/EDIT CHECKPOINT FORM -->
-  <div id="formCard" class="card hidden">
-    <div id="editBanner" style="background:var(--teal-dim); color:var(--teal); padding:10px 14px; border-radius:12px; margin-bottom:14px; font-weight:700; font-size:13.5px; display:flex; justify-content:space-between; align-items:center; gap:10px;">
-      <span id="formModeLabel">➕ เพิ่มจุดเช็คอินใหม่</span>
-      <button id="cancelEditBtn" type="button" style="width:auto; padding:6px 12px; font-size:12px; background:#fff; color:var(--teal); border-radius:8px;">ปิด</button>
+    <div class="card" style="font-size:12.5px; color:var(--ink-dim); line-height:1.7;">
+      จุด Checkpoint เพิ่ม/แก้ได้ที่แท็บ Checkpoints ในชีตทดสอบ (หรือหน้าแอดมินของเกมหลักถ้าชี้มาที่ชีตนี้)
+      การแก้เส้นทางไม่กระทบคนที่กำลังเล่นอยู่ เพราะระบบจำสำเนาเส้นทางตอนเริ่มเกมไว้
     </div>
-
-    <label for="cpName">ชื่อจุด</label>
-    <input id="cpName" type="text" placeholder="เช่น ลานหน้าตึกอำนวยการ">
-
-    <label for="cpRadius">รัศมี (เมตร)</label>
-    <input id="cpRadius" type="number" value="15">
-
-    <label for="cpOrder">ลำดับในเส้นทาง (1-5, เว้นว่าง = ไม่อยู่ในเส้นทางตอนนี้)</label>
-    <input id="cpOrder" type="number" min="1" max="5" placeholder="เช่น 1, 2, 3...">
-
-    <button id="gpsBtn" class="btn-secondary" type="button">📍 จับพิกัด GPS ปัจจุบัน</button>
-    <div id="gpsBox" class="gps-box">ยังไม่ได้จับพิกัด กดปุ่มด้านบนตอนยืนอยู่ ณ จุดจริง</div>
-
-    <label for="cpPhoto">ถ่ายรูปสถานที่ (ไม่บังคับ)</label>
-    <input id="cpPhoto" type="file" accept="image/*" capture="environment">
-    <img id="photoPreview" class="preview" alt="ตัวอย่างรูป">
-
-    <div id="formError" class="msg error"></div>
-    <div id="formSuccess" class="msg success"></div>
-
-    <button id="submitBtn" class="btn-primary">✅ บันทึกจุดนี้</button>
-  </div>
-
-  <!-- RECENT LIST -->
-  <div id="listCard" class="card hidden">
-    <label style="margin-bottom:12px;">จุดที่มีอยู่ในระบบ (เรียงตามลำดับเส้นทาง)</label>
-    <div id="cpListBox"></div>
-    <div id="routeWarn" style="margin-top:10px; font-size:12.5px; font-weight:600;"></div>
   </div>
 
   <!-- REPORT TAB -->
-  <div id="reportCard" class="card hidden">
+  <div id="reportTab" class="card hidden">
     <div class="summary-row" id="summaryRow"></div>
-
     <input id="searchInput" type="text" placeholder="🔍 ค้นหา SAP ID หรือชื่อ">
-
-    <div class="toolbar">
-      <select id="statusFilter">
-        <option value="all">ทุกสถานะ</option>
-        <option value="playing">กำลังเล่นอยู่</option>
-        <option value="success">ผ่านภารกิจ</option>
-        <option value="failed">หมดเวลา</option>
-      </select>
-      <select id="sortSelect">
-        <option value="date_desc">วันที่ล่าสุดก่อน</option>
-        <option value="date_asc">วันที่เก่าสุดก่อน</option>
-        <option value="id_asc">SAP ID น้อย → มาก</option>
-        <option value="id_desc">SAP ID มาก → น้อย</option>
-      </select>
-    </div>
     <div class="toolbar">
       <input id="dateFilter" type="date" style="flex:1; min-width:130px; margin-bottom:0;">
-      <button id="clearDateBtn" class="btn-secondary" type="button" style="width:auto; margin-bottom:0;">ล้างวันที่</button>
+      <select id="statusFilter">
+        <option value="all">ทุกสถานะ</option><option value="playing">กำลังเล่น</option><option value="break">พักรอบ</option>
+        <option value="success">ผ่านภารกิจ</option><option value="failed">หมดเวลา</option>
+      </select>
     </div>
-    <div class="toolbar">
-      <button id="refreshBtn" class="btn-primary">🔄 รีเฟรช</button>
-      <button id="exportBtn" class="btn-export">📥 Export</button>
-    </div>
-
+    <div class="toolbar"><button id="refreshBtn" class="btn-primary">🔄 รีเฟรช</button></div>
     <div class="table-scroll">
       <table>
-        <thead>
-          <tr>
-            <th>SAP ID</th><th>ชื่อ</th><th>สถานะ</th><th>รอบ</th><th>จุดที่</th>
-            <th>เครดิต</th><th>วันที่</th><th>เริ่ม</th><th>สิ้นสุด</th><th>ใช้เวลา</th>
-          </tr>
-        </thead>
-        <tbody id="tableBody"><tr><td colspan="10">ยังไม่ได้โหลดข้อมูล</td></tr></tbody>
+        <thead><tr><th>SAP ID</th><th>ชื่อ</th><th>สถานะ</th><th>เส้นทาง</th><th>รอบ</th><th>เช็คอิน</th><th>เครดิต</th><th>วันที่</th><th>เริ่ม</th><th>จบ</th><th>แคปชั่น</th></tr></thead>
+        <tbody id="tableBody"></tbody>
       </table>
     </div>
   </div>
 </div>
 
 <script>
-  // TODO: แทนที่ด้วย Web App URL ของ RUNNER ที่ deploy จาก runner-code.gs (URL เดียวกับใน runner.html)
-  const API_URL = "https://script.google.com/macros/s/AKfycbzuwWbiARluB6Bbt4vsyTFipeSuquX9h6NfAZ_gpKCKX7NJ1Guc_AdDyeK4Te1d2cQ5oQ/exec";
-  const ADMIN_CODE = "9999"; // ต้องตรงกับ ADMIN_CODE ใน runner-code.gs
-  let capturedPos = null;
-  let capturedPhotoBase64 = null;
-  let capturedPhotoMime = null;
-  let editingId = null;
-  let allPlayers = [];
-  let allCheckpoints = [];
+  // URL ของ Web App โปรเจกต์ RUNNER (ลงท้ายด้วย /exec)
+  const RUNNER_API_URL = "https://script.google.com/macros/s/AKfycbxAH5QVEpQPXYHSRV3s47o0oqfT_GEO-PgYfFVzOEH7H9LUIDEpUGVxWW74BBwnOr4R/exec";
+  let ADMIN_CODE = "";
+  let routes = [], checkpoints = [], limits = { minCps: 3, maxCps: 4, minLaps: 3, maxLaps: 5 }, maxRoutes = 5;
+  let editingId = null, picked = [], players = [];
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
-  const gateCard = document.getElementById("gateCard");
-  const tabRow = document.getElementById("tabRow");
-  const formCard = document.getElementById("formCard");
-  const listCard = document.getElementById("listCard");
-  const roundsCard = document.getElementById("roundsCard");
-  const addBar = document.getElementById("addBar");
-  let formOpen = false; // ฟอร์มเพิ่ม/แก้ไขจุดซ่อนไว้ก่อน เปิดเมื่อกดปุ่มเพิ่มพิกัด หรือกดแก้ไขจุด
-  const reportCard = document.getElementById("reportCard");
-
-  // ---------- ด่านรหัสผ่าน ----------
-  document.getElementById("unlockBtn").addEventListener("click", () => {
-    const pw = document.getElementById("pwInput").value;
-    if (pw !== ADMIN_CODE) {
-      document.getElementById("gateError").style.display = "block";
-      return;
-    }
-    gateCard.classList.add("hidden");
-    tabRow.classList.remove("hidden");
-    showTab("add");
-    loadCheckpointList();
-    loadRoundsValue();
-  });
-
-  function showTab(name) {
-    addBar.classList.toggle("hidden", !(name === "add" && !formOpen));
-    formCard.classList.toggle("hidden", !(name === "add" && formOpen));
-    listCard.classList.toggle("hidden", name !== "add");
-    roundsCard.classList.toggle("hidden", name !== "add");
-    reportCard.classList.toggle("hidden", name !== "report");
-    document.getElementById("tabAddBtn").classList.toggle("active", name === "add");
-    document.getElementById("tabReportBtn").classList.toggle("active", name === "report");
-  }
-  document.getElementById("tabAddBtn").addEventListener("click", () => { showTab("add"); loadCheckpointList(); loadRoundsValue(); });
-  document.getElementById("tabReportBtn").addEventListener("click", () => { showTab("report"); loadPlayers(); });
-
-  // ---------- GPS ----------
-  document.getElementById("gpsBtn").addEventListener("click", () => {
-    const box = document.getElementById("gpsBox");
-    box.textContent = "กำลังจับพิกัด...";
-    navigator.geolocation.getCurrentPosition(
-      (pos) => {
-        capturedPos = { lat: pos.coords.latitude, lng: pos.coords.longitude };
-        box.textContent = `📍 ${capturedPos.lat.toFixed(6)}, ${capturedPos.lng.toFixed(6)} (±${Math.round(pos.coords.accuracy)}ม.)`;
-        box.classList.add("got");
-      },
-      (err) => { box.textContent = "จับพิกัดไม่สำเร็จ: " + err.message; box.classList.remove("got"); },
-      { enableHighAccuracy: true, timeout: 15000 }
-    );
-  });
-
-  // ---------- ถ่ายรูป ----------
-  document.getElementById("cpPhoto").addEventListener("change", (e) => {
-    const file = e.target.files[0];
-    if (!file) return;
-    capturedPhotoMime = file.type;
-    const reader = new FileReader();
-    reader.onload = () => {
-      capturedPhotoBase64 = reader.result.split(",")[1];
-      const preview = document.getElementById("photoPreview");
-      preview.src = reader.result;
-      preview.style.display = "block";
-    };
-    reader.readAsDataURL(file);
-  });
-
-  // ---------- โหมดแก้ไข ----------
-  function enterEditMode(cp) {
-    editingId = cp.id;
-    formOpen = true;
-    document.getElementById("formModeLabel").textContent = "✏️ กำลังแก้ไขจุด " + cp.id;
-    document.getElementById("formError").style.display = "none";
-    showTab("add");
-    document.getElementById("cpName").value = cp.name;
-    document.getElementById("cpRadius").value = cp.radius;
-    document.getElementById("cpOrder").value = cp.order === null ? "" : cp.order;
-    capturedPos = { lat: cp.lat, lng: cp.lng };
-    document.getElementById("gpsBox").textContent = `📍 ${cp.lat.toFixed(6)}, ${cp.lng.toFixed(6)} (พิกัดเดิม — กดจับใหม่ถ้าต้องการเปลี่ยน)`;
-    document.getElementById("gpsBox").classList.add("got");
-    capturedPhotoBase64 = null; capturedPhotoMime = null;
-    document.getElementById("photoPreview").style.display = cp.imageUrl ? "block" : "none";
-    if (cp.imageUrl) document.getElementById("photoPreview").src = cp.imageUrl;
-    document.getElementById("submitBtn").textContent = "✅ บันทึกการแก้ไข";
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  }
-  function exitEditMode() {
-    editingId = null;
-    formOpen = false;
-    document.getElementById("formModeLabel").textContent = "➕ เพิ่มจุดเช็คอินใหม่";
-    document.getElementById("cpName").value = "";
-    document.getElementById("cpRadius").value = 15;
-    document.getElementById("cpOrder").value = "";
-    capturedPos = null; capturedPhotoBase64 = null; capturedPhotoMime = null;
-    document.getElementById("gpsBox").textContent = "ยังไม่ได้จับพิกัด กดปุ่มด้านบนตอนยืนอยู่ ณ จุดจริง";
-    document.getElementById("gpsBox").classList.remove("got");
-    document.getElementById("photoPreview").style.display = "none";
-    document.getElementById("submitBtn").textContent = "✅ บันทึกจุดนี้";
-    showTab("add");
-  }
-  document.getElementById("cancelEditBtn").addEventListener("click", exitEditMode);
-  document.getElementById("openFormBtn").addEventListener("click", () => {
-    formOpen = true;
-    document.getElementById("addBarMsg").style.display = "none";
-    document.getElementById("formError").style.display = "none";
-    showTab("add");
-    formCard.scrollIntoView({ behavior: "smooth", block: "start" });
-  });
-
-  // ---------- ลบจุด ----------
-  async function deleteCheckpointItem(cp) {
-    if (!confirm(`ลบจุด "${cp.name}" (${cp.id}) ใช่หรือไม่?`)) return;
-    try {
-      const fd = new FormData();
-      fd.append("action", "deleteCheckpoint");
-      fd.append("adminCode", ADMIN_CODE);
-      fd.append("id", cp.id);
-      const res = await fetch(API_URL, { method: "POST", body: fd, signal: AbortSignal.timeout(30000) });
-      const data = await res.json();
-      if (!data.success) { alert(data.error || "ลบไม่สำเร็จ"); return; }
-      if (editingId === cp.id) exitEditMode();
-      loadCheckpointList();
-    } catch (e) { alert("เชื่อมต่อไม่สำเร็จ: " + e.message); }
-  }
-
-  // ---------- บันทึกจุด (เพิ่ม/แก้ไข) ----------
-  document.getElementById("submitBtn").addEventListener("click", async () => {
-    const name = document.getElementById("cpName").value.trim();
-    const radius = document.getElementById("cpRadius").value;
-    const order = document.getElementById("cpOrder").value;
-    const errEl = document.getElementById("formError");
-    const okEl = document.getElementById("addBarMsg");
-    errEl.style.display = "none"; okEl.style.display = "none";
-
-    if (!name) { errEl.textContent = "กรุณากรอกชื่อจุด"; errEl.style.display = "block"; return; }
-    if (!capturedPos) { errEl.textContent = "กรุณาจับพิกัด GPS ก่อน"; errEl.style.display = "block"; return; }
-
-    const isEditing = !!editingId;
-    const btn = document.getElementById("submitBtn");
-    btn.disabled = true; btn.textContent = "กำลังบันทึก...";
-
-    try {
-      const fd = new FormData();
-      fd.append("action", isEditing ? "editCheckpoint" : "addCheckpoint");
-      fd.append("adminCode", ADMIN_CODE);
-      if (isEditing) fd.append("id", editingId);
-      fd.append("name", name);
-      fd.append("lat", capturedPos.lat);
-      fd.append("lng", capturedPos.lng);
-      fd.append("radius", radius || 15);
-      fd.append("order", order);
-      if (capturedPhotoBase64) { fd.append("imageBase64", capturedPhotoBase64); fd.append("imageMimeType", capturedPhotoMime); }
-
-      const res = await fetch(API_URL, { method: "POST", body: fd, signal: AbortSignal.timeout(45000) });
-      const data = await res.json();
-
-      if (!data.success) {
-        errEl.textContent = data.error || (isEditing ? "แก้ไขไม่สำเร็จ" : "บันทึกไม่สำเร็จ");
-        errEl.style.display = "block";
-        return;
-      }
-      okEl.textContent = data.imageWarning
-        ? `✅ ${isEditing ? "แก้ไขจุดสำเร็จ" : "บันทึกจุดสำเร็จ"} (รหัส: ${data.id}) แต่ ⚠️ ${data.imageWarning}`
-        : `✅ ${isEditing ? "แก้ไขจุดสำเร็จ!" : "บันทึกสำเร็จ!"} รหัสจุด: ${data.id}`;
-      okEl.style.display = "block";
-      setTimeout(() => { okEl.style.display = "none"; }, 6000);
-      exitEditMode();
-      loadCheckpointList();
-    } catch (e) {
-      errEl.textContent = "เชื่อมต่อไม่สำเร็จ: " + e.message;
-      errEl.style.display = "block";
-    } finally {
-      btn.disabled = false; btn.textContent = isEditing ? "✅ บันทึกการแก้ไข" : "✅ บันทึกจุดนี้";
-    }
-  });
-
-  // ---------- โหลดรายการ checkpoint (JSONP, ดึงทุกจุด ทั้ง active/inactive) ----------
-  function loadCheckpointList() {
-    const box = document.getElementById("cpListBox");
-    box.innerHTML = "กำลังโหลด...";
-    const cbName = "jsonp_cp_" + Math.random().toString(36).slice(2);
-    const script = document.createElement("script");
-    window[cbName] = (data) => {
-      delete window[cbName]; script.remove();
-      if (!data.success) { box.innerHTML = "โหลดไม่สำเร็จ"; return; }
-      allCheckpoints = data.checkpoints;
-      renderCheckpointList();
-    };
-    script.onerror = () => { box.innerHTML = "เชื่อมต่อไม่สำเร็จ"; delete window[cbName]; script.remove(); };
-    script.src = `${API_URL}?action=listCheckpoints&callback=${cbName}`;
-    document.body.appendChild(script);
-  }
-
-  function renderCheckpointList() {
-    renderRouteWarning();
-    const box = document.getElementById("cpListBox");
-    if (!allCheckpoints.length) { box.innerHTML = `<div style="color:var(--ink-dim); font-size:13px;">ยังไม่มีจุดในระบบ</div>`; return; }
-
-    // เรียงแสดงผล: จุดที่มี order ก่อน (เรียงตาม order), ตามด้วยจุดที่ยังไม่ได้กำหนด order
-    const sorted = allCheckpoints.slice().sort((a, b) => {
-      if (a.order === null && b.order === null) return 0;
-      if (a.order === null) return 1;
-      if (b.order === null) return -1;
-      return a.order - b.order;
+  function jsonp(params, timeoutMs = 20000) {
+    return new Promise((resolve, reject) => {
+      const cb = "cb_" + Math.random().toString(36).slice(2), sc = document.createElement("script");
+      const t = setTimeout(() => { window[cb] = () => {}; sc.remove(); reject(new Error("ระบบตอบกลับช้าเกินไป")); }, timeoutMs);
+      window[cb] = (d) => { clearTimeout(t); resolve(d); delete window[cb]; sc.remove(); };
+      sc.onerror = () => { clearTimeout(t); reject(new Error("เชื่อมต่อไม่สำเร็จ")); sc.remove(); };
+      sc.src = RUNNER_API_URL + "?" + new URLSearchParams({ ...params, callback: cb }).toString();
+      document.body.appendChild(sc);
     });
+  }
+  async function post(params) {
+    const fd = new FormData();
+    Object.entries({ ...params, adminCode: ADMIN_CODE }).forEach(([k, v]) => fd.append(k, v));
+    const res = await fetch(RUNNER_API_URL, { method: "POST", body: fd, signal: AbortSignal.timeout(30000) });
+    return res.json();
+  }
+  const busyMsg = (d) => d.busy ? "ระบบกำลังมีผู้ใช้งานหนาแน่น กรุณาลองอีกครั้ง" : (d.error || "ไม่สำเร็จ");
 
-    box.innerHTML = sorted.map(cp => `
-      <div class="list-item" data-id="${cp.id}" style="opacity:${cp.active ? 1 : 0.45};">
-        <div class="list-order ${cp.order === null ? 'none' : ''}">${cp.order === null ? '–' : cp.order}</div>
-        <img src="${cp.imageUrl || ''}" onerror="this.style.visibility='hidden'">
-        <div style="flex:1; min-width:0;">
-          <div><span class="list-id">${cp.id}</span> · ${cp.name}</div>
-          <div style="color:var(--ink-dim); font-size:11.5px;">รัศมี ${cp.radius}ม. ${cp.active ? '' : '· ปิดใช้งาน'}</div>
+  // ---------- เข้าสู่ระบบ (ตรวจกับเซิร์ฟเวอร์) ----------
+  $("unlockBtn").addEventListener("click", async () => {
+    const pw = $("pwInput").value.trim();
+    $("gateError").style.display = "none";
+    if (/PASTE_/.test(RUNNER_API_URL)) { $("gateError").textContent = "ยังไม่ได้ตั้งค่า RUNNER_API_URL"; $("gateError").style.display = "block"; return; }
+    try {
+      const d = await jsonp({ action: "listRoutes", adminCode: pw });
+      if (!d.success) { $("gateError").textContent = "รหัสผ่านไม่ถูกต้อง"; $("gateError").style.display = "block"; return; }
+      ADMIN_CODE = pw;
+      $("gateCard").classList.add("hidden"); $("tabRow").classList.remove("hidden");
+      applyRoutes(d);
+      const c = await jsonp({ action: "listCheckpoints" });
+      checkpoints = c.checkpoints || [];
+      fillPicker();
+      showTab("route");
+    } catch (e) { $("gateError").textContent = e.message; $("gateError").style.display = "block"; }
+  });
+  $("pwInput").addEventListener("keydown", (e) => { if (e.key === "Enter") $("unlockBtn").click(); });
+
+  function showTab(t) {
+    $("routeTab").classList.toggle("hidden", t !== "route");
+    $("reportTab").classList.toggle("hidden", t !== "report");
+    $("tabRouteBtn").classList.toggle("active", t === "route");
+    $("tabReportBtn").classList.toggle("active", t === "report");
+    if (t === "report") loadReport();
+  }
+  $("tabRouteBtn").addEventListener("click", () => showTab("route"));
+  $("tabReportBtn").addEventListener("click", () => showTab("report"));
+
+  // ---------- Route ----------
+  function applyRoutes(d) {
+    routes = d.routes || []; maxRoutes = d.maxRoutes || 5; limits = d.limits || limits;
+    renderRoutes();
+  }
+  const cpName = (id) => (checkpoints.find(c => c.id === id) || {}).name || id + " (ไม่พบในชีต)";
+
+  function renderRoutes() {
+    const active = routes.filter(r => r.active).length;
+    $("routeCount").textContent = `เส้นทาง ${routes.length}/${maxRoutes} · เปิดใช้งาน ${active}`;
+    const warn = $("routeWarn");
+    if (active < 2) { warn.textContent = `ตอนนี้เปิดใช้ ${active} เส้นทาง แนะนำให้เปิดอย่างน้อย 2 เส้น เพื่อให้ระบบสุ่มได้`; warn.classList.remove("hidden"); }
+    else warn.classList.add("hidden");
+    $("newRouteBtn").disabled = routes.length >= maxRoutes;
+    $("newRouteBtn").textContent = routes.length >= maxRoutes ? `มีเส้นทางครบ ${maxRoutes} เส้นแล้ว` : "➕ เพิ่มเส้นทางใหม่";
+    $("routeList").innerHTML = routes.length ? routes.map(r => `
+      <div class="route-item ${r.active ? "" : "off"}">
+        <div class="route-head">
+          <div class="route-name">${esc(r.id)} · ${esc(r.name)}</div>
+          <button class="toggle-pill ${r.active ? "on" : "off"}" data-act="toggle" data-id="${esc(r.id)}">${r.active ? "เปิดใช้งาน" : "ปิดอยู่"}</button>
         </div>
-        <button type="button" class="toggle-btn" data-active="${cp.active}" style="width:auto; padding:7px 9px; font-size:13px; border-radius:8px; background:${cp.active ? 'var(--teal-dim)' : '#EEF1F5'}; color:${cp.active ? 'var(--teal)' : '#8A97A6'};">${cp.active ? '✅' : '⛔'}</button>
-        <button type="button" class="edit-btn" style="width:auto; padding:7px 9px; font-size:13px; border-radius:8px; background:#EDF3FA; color:var(--ink);">✏️</button>
-        <button type="button" class="del-btn" style="width:auto; padding:7px 9px; font-size:13px; border-radius:8px; background:#FBE1DD; color:var(--red);">🗑️</button>
-      </div>
-    `).join("");
-
-    box.querySelectorAll(".edit-btn").forEach(btn => {
-      btn.addEventListener("click", () => {
-        const id = btn.closest(".list-item").dataset.id;
-        enterEditMode(allCheckpoints.find(c => c.id === id));
-      });
-    });
-    box.querySelectorAll(".del-btn").forEach(btn => {
-      btn.addEventListener("click", () => {
-        const id = btn.closest(".list-item").dataset.id;
-        deleteCheckpointItem(allCheckpoints.find(c => c.id === id));
-      });
-    });
-    box.querySelectorAll(".toggle-btn").forEach(btn => {
-      btn.addEventListener("click", async () => {
-        const row = btn.closest(".list-item");
-        const id = row.dataset.id;
-        const cp = allCheckpoints.find(c => c.id === id);
-        const newActive = btn.dataset.active !== "true";
-        btn.textContent = newActive ? "✅" : "⛔";
-        row.style.opacity = newActive ? "1" : "0.45";
-        try {
-          const fd = new FormData();
-          fd.append("action", "toggleCheckpoint");
-          fd.append("adminCode", ADMIN_CODE);
-          fd.append("id", id);
-          fd.append("active", newActive);
-          const res = await fetch(API_URL, { method: "POST", body: fd, signal: AbortSignal.timeout(30000) });
-          const data = await res.json();
-          if (!data.success) { alert(data.error || "เปลี่ยนสถานะไม่สำเร็จ"); loadCheckpointList(); return; }
-          cp.active = newActive;
-        } catch (e) { alert("เชื่อมต่อไม่สำเร็จ: " + e.message); loadCheckpointList(); }
-      });
-    });
+        <div class="route-meta">${r.laps} รอบ · ${r.cps.length} จุด<br>${r.cps.map((id, i) => `${i + 1}. ${esc(cpName(id))}`).join("<br>")}</div>
+        <div class="route-actions">
+          <button class="btn-light" data-act="edit" data-id="${esc(r.id)}">✏️ แก้ไข</button>
+          <button class="btn-danger" data-act="delete" data-id="${esc(r.id)}">🗑️ ลบ</button>
+        </div>
+      </div>`).join("") : '<div class="route-meta" style="margin-bottom:12px;">ยังไม่มีเส้นทาง กดเพิ่มเส้นทางแรกได้เลย</div>';
   }
 
-  // ---------- ROUNDS TAB ----------
-  function loadRoundsValue() {
-    const cbName = "jsonp_rounds_" + Math.random().toString(36).slice(2);
-    const script = document.createElement("script");
-    window[cbName] = (data) => {
-      delete window[cbName]; script.remove();
-      if (!data.success) return;
-      document.getElementById("currentRoundsNum").textContent = data.totalRounds;
-    };
-    script.src = `${API_URL}?action=getRoundsConfig&callback=${cbName}`;
-    document.body.appendChild(script);
-  }
-
-  // เตือนถ้าเส้นทางยังไม่พร้อม (ต้องมีจุดที่ตั้งลำดับและเปิดใช้งานอย่างน้อย 2 จุด)
-  function renderRouteWarning() {
-    const el = document.getElementById("routeWarn");
-    const n = allCheckpoints.filter(cp => cp.active && cp.order !== null).length;
-    if (n < 2) {
-      el.style.color = "var(--red)";
-      el.textContent = "⚠️ ตอนนี้มี " + n + " จุดในเส้นทาง — ต้องตั้งลำดับและเปิดใช้งานอย่างน้อย 2 จุด ผู้เล่นถึงจะเริ่มเกมได้";
-    } else {
-      el.style.color = "var(--green)";
-      el.textContent = "✅ เส้นทางพร้อมใช้งาน " + n + " จุด";
-    }
-  }
-
-  document.getElementById("saveRoundsBtn").addEventListener("click", async () => {
-    const val = document.getElementById("roundsInput").value;
-    const msgEl = document.getElementById("roundsMsg");
-    msgEl.style.display = "none";
-    const rounds = parseInt(val, 10);
-    if (!rounds || rounds < 1) { msgEl.className = "msg error"; msgEl.textContent = "กรุณากรอกจำนวนรอบเป็นตัวเลขมากกว่า 0"; msgEl.style.display = "block"; return; }
-
-    const btn = document.getElementById("saveRoundsBtn");
-    btn.disabled = true; btn.textContent = "กำลังบันทึก...";
-    try {
-      const fd = new FormData();
-      fd.append("action", "setTotalRounds");
-      fd.append("adminCode", ADMIN_CODE);
-      fd.append("rounds", rounds);
-      const res = await fetch(API_URL, { method: "POST", body: fd, signal: AbortSignal.timeout(30000) });
-      const data = await res.json();
-      if (!data.success) { msgEl.className = "msg error"; msgEl.textContent = data.error || "บันทึกไม่สำเร็จ"; msgEl.style.display = "block"; return; }
-      document.getElementById("currentRoundsNum").textContent = data.totalRounds;
-      msgEl.className = "msg success"; msgEl.textContent = "✅ บันทึกแล้ว"; msgEl.style.display = "block";
-    } catch (e) {
-      msgEl.className = "msg error"; msgEl.textContent = "เชื่อมต่อไม่สำเร็จ: " + e.message; msgEl.style.display = "block";
-    } finally {
-      btn.disabled = false; btn.textContent = "💾 บันทึกจำนวนรอบ";
+  $("routeList").addEventListener("click", async (e) => {
+    const b = e.target.closest("button[data-act]"); if (!b) return;
+    const r = routes.find(x => x.id === b.dataset.id); if (!r) return;
+    if (b.dataset.act === "edit") openForm(r);
+    else if (b.dataset.act === "toggle") {
+      b.disabled = true;
+      try {
+        const d = await post({ action: "toggleRoute", id: r.id, active: r.active ? "FALSE" : "TRUE" });
+        if (!d.success) alert(busyMsg(d)); else await reloadRoutes();
+      } catch (err) { alert(err.message); b.disabled = false; }
+    } else if (b.dataset.act === "delete") {
+      if (!confirm(`ลบเส้นทาง ${r.name}? (คนที่กำลังเล่นเส้นทางนี้อยู่ยังเล่นต่อได้ตามปกติ)`)) return;
+      try {
+        const d = await post({ action: "deleteRoute", id: r.id });
+        if (!d.success) alert(busyMsg(d)); else await reloadRoutes();
+      } catch (err) { alert(err.message); }
     }
   });
 
-  // ---------- REPORT TAB ----------
-  function loadPlayers() {
-    const tbody = document.getElementById("tableBody");
-    tbody.innerHTML = `<tr><td colspan="10">กำลังโหลด...</td></tr>`;
+  async function reloadRoutes() { applyRoutes(await jsonp({ action: "listRoutes", adminCode: ADMIN_CODE })); }
 
-    const cbName = "jsonp_report_" + Math.random().toString(36).slice(2);
-    const script = document.createElement("script");
-    window[cbName] = (data) => {
-      delete window[cbName]; script.remove();
-      if (!data.success) { tbody.innerHTML = `<tr><td colspan="10">โหลดไม่สำเร็จ: ${data.error || ""}</td></tr>`; return; }
-      allPlayers = data.players;
-      refreshView();
-    };
-    script.onerror = () => { tbody.innerHTML = `<tr><td colspan="10">เชื่อมต่อไม่สำเร็จ</td></tr>`; delete window[cbName]; script.remove(); };
-    script.src = `${API_URL}?action=listPlayers&adminCode=${ADMIN_CODE}&callback=${cbName}`;
-    document.body.appendChild(script);
+  function fillPicker() {
+    $("cpPicker").innerHTML = checkpoints.map(c => `<option value="${esc(c.id)}">${esc(c.id)} · ${esc(c.name)}${c.active ? "" : " (ปิดอยู่)"}</option>`).join("");
   }
-
-  const STATUS_LABEL = { playing: "กำลังเล่นอยู่", success: "ผ่านภารกิจ", failed: "หมดเวลา" };
-
-  function formatTime(ts) {
-    if (!ts) return "-";
-    const d = new Date(Number(ts));
-    return d.toLocaleTimeString("th-TH", { hour: "2-digit", minute: "2-digit" });
+  function renderChips() {
+    $("chips").innerHTML = picked.length ? picked.map((id, i) => `
+      <div class="chip"><span class="no">${i + 1}</span><span class="nm">${esc(cpName(id))}</span>
+        <button data-mv="up" data-i="${i}" ${i === 0 ? "disabled" : ""}>↑</button>
+        <button data-mv="down" data-i="${i}" ${i === picked.length - 1 ? "disabled" : ""}>↓</button>
+        <button data-mv="del" data-i="${i}">✕</button></div>`).join("")
+      : '<div class="route-meta">ยังไม่ได้เลือกจุด</div>';
   }
-  function formatDateSafe(dateStr, startTime) {
-    if (dateStr) return dateStr;
-    if (startTime) return new Date(Number(startTime)).toISOString().slice(0, 10);
-    return "-";
-  }
-  function formatDuration(ms) {
-    if (ms === null || ms === undefined) return "-";
-    const totalSec = Math.floor(ms / 1000);
-    const mm = String(Math.floor(totalSec / 60)).padStart(2, "0");
-    const ss = String(totalSec % 60).padStart(2, "0");
-    return `${mm}:${ss}`;
-  }
-
-  // จำนวนรอบที่เก็บครบแล้ว (สำเร็จ = ครบทุกรอบ, อื่นๆ = รอบปัจจุบันลบ 1)
-  function roundsDoneOf(p) {
-    if (p.status === "success") return p.roundsRequired;
-    return Math.max(0, Math.min(p.currentRound - 1, p.roundsRequired));
-  }
-
-  function renderSummary() {
-    const total = allPlayers.length;
-    const success = allPlayers.filter(p => p.status === "success").length;
-    const playing = allPlayers.filter(p => p.status === "playing").length;
-    const failed = allPlayers.filter(p => p.status === "failed").length;
-    const credits = allPlayers.reduce((s, p) => s + (p.credit || 0), 0);
-
-    document.getElementById("summaryRow").innerHTML = `
-      <div class="summary-chip"><div class="num">${total}</div><div class="lbl">ทั้งหมด</div></div>
-      <div class="summary-chip"><div class="num">${success}</div><div class="lbl">สำเร็จ</div></div>
-      <div class="summary-chip"><div class="num">${playing}</div><div class="lbl">กำลังเล่น</div></div>
-      <div class="summary-chip"><div class="num">${failed}</div><div class="lbl">หมดเวลา</div></div>
-      <div class="summary-chip"><div class="num">${credits}</div><div class="lbl">เครดิตรวม</div></div>
-    `;
-  }
-
-  function getFilteredPlayers() {
-    const filter = document.getElementById("statusFilter").value;
-    const keyword = document.getElementById("searchInput").value.trim().toLowerCase();
-    const sortBy = document.getElementById("sortSelect").value;
-    const dateValue = document.getElementById("dateFilter").value;
-
-    let list = allPlayers;
-    if (filter !== "all") list = list.filter(p => p.status === filter);
-    if (dateValue) list = list.filter(p => p.date === dateValue);
-    if (keyword) list = list.filter(p => String(p.playerId).toLowerCase().includes(keyword) || String(p.name).toLowerCase().includes(keyword));
-
-    list = list.slice().sort((a, b) => {
-      if (sortBy === "date_desc") return b.startTime - a.startTime;
-      if (sortBy === "date_asc") return a.startTime - b.startTime;
-      if (sortBy === "id_asc") return String(a.playerId).localeCompare(String(b.playerId), undefined, { numeric: true });
-      if (sortBy === "id_desc") return String(b.playerId).localeCompare(String(a.playerId), undefined, { numeric: true });
-      return 0;
-    });
-    return list;
-  }
-
-  function renderTable() {
-    const players = getFilteredPlayers();
-    const tbody = document.getElementById("tableBody");
-    if (!players.length) { tbody.innerHTML = `<tr><td colspan="10">ไม่มีข้อมูลตามเงื่อนไขนี้</td></tr>`; return; }
-
-    tbody.innerHTML = players.map(p => `
-      <tr>
-        <td>${p.playerId}</td>
-        <td>${p.name}</td>
-        <td><span class="status-pill status-${p.status}">${STATUS_LABEL[p.status] || p.status}</span></td>
-        <td>${roundsDoneOf(p)}/${p.roundsRequired}</td>
-        <td>${p.currentStep}</td>
-        <td>${p.credit}</td>
-        <td>${formatDateSafe(p.date, p.startTime)}</td>
-        <td>${formatTime(p.startTime)}</td>
-        <td>${formatTime(p.finishTime)}</td>
-        <td>${formatDuration(p.durationMs)}</td>
-      </tr>
-    `).join("");
-  }
-
-  function refreshView() { renderSummary(); renderTable(); }
-
-  document.getElementById("statusFilter").addEventListener("change", refreshView);
-  document.getElementById("sortSelect").addEventListener("change", refreshView);
-  document.getElementById("searchInput").addEventListener("input", refreshView);
-  document.getElementById("dateFilter").addEventListener("change", refreshView);
-  document.getElementById("clearDateBtn").addEventListener("click", () => { document.getElementById("dateFilter").value = ""; refreshView(); });
-  document.getElementById("refreshBtn").addEventListener("click", loadPlayers);
-
-  // ================= Export (รูปแบบเดียวกับ HUNTER) =================
-  // - รายงานตามสัปดาห์ จ-อา ล่าสุดที่จบแล้ว (นับวันตามเที่ยงคืนเวลาไทย)
-  // - sheet "รายงานผล" + sheet "เครดิตรายสัปดาห์" (เฉพาะคนที่เครดิตรวม > 0)
-  // - ชื่อผูกจากฐานข้อมูลพนักงาน (แท็บ ID) ตาม SAP ID ถ้าไม่พบใช้ชื่อที่ผู้เล่นกรอก
-  // - ชื่อไฟล์ checkpointrunner-วันจันทร์-วันอาทิตย์ (วันเดือนปีแบบสั้น)
-  function getTodayDateStrThai() {
-    return new Date().toLocaleDateString("sv-SE", { timeZone: "Asia/Bangkok" });
-  }
-  function getMondayOfWeek(dateStr) {
-    const d = new Date(dateStr + "T00:00:00");
-    const day = d.getDay(); // 0=อาทิตย์ 1=จันทร์ ... 6=เสาร์
-    d.setDate(d.getDate() + (day === 0 ? -6 : 1 - day));
-    return d;
-  }
-  function getLastCompletedWeekRange() {
-    const thisMonday = getMondayOfWeek(getTodayDateStrThai());
-    const lastMonday = new Date(thisMonday);
-    lastMonday.setDate(lastMonday.getDate() - 7);
-    const lastSunday = new Date(lastMonday);
-    lastSunday.setDate(lastSunday.getDate() + 6);
-    return { monday: lastMonday, sunday: lastSunday };
-  }
-  function isDateInRange(dateStr, monday, sunday) {
-    const d = new Date(dateStr + "T00:00:00");
-    return d >= monday && d <= sunday;
-  }
-  function formatShortDate(d) {
-    return d.toLocaleDateString("th-TH", { day: "2-digit", month: "2-digit", year: "2-digit" });
-  }
-  function toFileDateStr(d) {
-    return formatShortDate(d).replace(/\//g, "");
-  }
-
-  let lastNameLookupError = null;
-  function fetchNameLookupMap() {
-    lastNameLookupError = null;
-    return new Promise((resolve) => {
-      const cbName = "jsonp_names_" + Math.random().toString(36).slice(2);
-      const script = document.createElement("script");
-      const timeoutId = setTimeout(() => {
-        lastNameLookupError = "หมดเวลารอการตอบกลับจาก Apps Script (15 วินาที)";
-        delete window[cbName]; script.remove();
-        resolve(new Map());
-      }, 15000);
-      window[cbName] = (data) => {
-        clearTimeout(timeoutId);
-        delete window[cbName]; script.remove();
-        const map = new Map();
-        if (!data.success) { lastNameLookupError = data.error || "ไม่ทราบสาเหตุ"; resolve(map); return; }
-        Object.keys(data.names || {}).forEach(id => map.set(String(id), data.names[id]));
-        resolve(map);
-      };
-      script.onerror = () => {
-        clearTimeout(timeoutId);
-        lastNameLookupError = "เชื่อมต่อ Apps Script ไม่สำเร็จ (ตรวจสอบว่า deploy เวอร์ชันล่าสุดที่มี action listEmployeeNames แล้ว)";
-        delete window[cbName]; script.remove();
-        resolve(new Map());
-      };
-      script.src = `${API_URL}?action=listEmployeeNames&adminCode=${ADMIN_CODE}&callback=${cbName}`;
-      document.body.appendChild(script);
-    });
-  }
-
-  // รายชื่อสำหรับ sheet "รายงานผล": บังคับช่วงสัปดาห์ จ-อา (ไม่ใช้ช่องเลือกวันที่บนหน้าจอ) ส่วนตัวกรองสถานะ/ค้นหา/เรียงลำดับยังใช้ได้
-  function getWeeklyReportPlayers() {
-    const { monday, sunday } = getLastCompletedWeekRange();
-    const filter = document.getElementById("statusFilter").value;
-    const keyword = document.getElementById("searchInput").value.trim().toLowerCase();
-    const sortBy = document.getElementById("sortSelect").value;
-
-    let list = allPlayers.filter(p => p.date && isDateInRange(p.date, monday, sunday));
-    if (filter !== "all") list = list.filter(p => p.status === filter);
-    if (keyword) list = list.filter(p => String(p.playerId).toLowerCase().includes(keyword) || String(p.name).toLowerCase().includes(keyword));
-    list = list.slice().sort((a, b) => {
-      if (sortBy === "date_desc") return b.startTime - a.startTime;
-      if (sortBy === "date_asc") return a.startTime - b.startTime;
-      if (sortBy === "id_asc") return String(a.playerId).localeCompare(String(b.playerId), undefined, { numeric: true });
-      if (sortBy === "id_desc") return String(b.playerId).localeCompare(String(a.playerId), undefined, { numeric: true });
-      return 0;
-    });
-    return { list, monday, sunday };
-  }
-
-  // sheet "เครดิตรายสัปดาห์": รวมเครดิตต่อคน เฉพาะสัปดาห์ล่าสุด และเฉพาะคนที่เครดิต > 0
-  function buildWeeklyCreditRows(nameMap) {
-    const { monday, sunday } = getLastCompletedWeekRange();
-    const rangeLabel = `${formatShortDate(monday)} - ${formatShortDate(sunday)}`;
-    const relevant = allPlayers.filter(p => p.date && isDateInRange(p.date, monday, sunday));
-    const personMap = new Map();
-    relevant.forEach(p => {
-      if (!personMap.has(p.playerId)) personMap.set(p.playerId, { name: p.name, credits: 0 });
-      const e = personMap.get(p.playerId);
-      e.name = p.name;
-      e.credits += (p.credit || 0);
-    });
-    return [...personMap.keys()]
-      .sort((a, b) => String(a).localeCompare(String(b), undefined, { numeric: true }))
-      .map(id => ({ id, name: nameMap.get(String(id)) || personMap.get(id).name, credits: personMap.get(id).credits }))
-      .filter(x => x.credits > 0)
-      .map(x => ({ "สัปดาห์ (จ-อา)": rangeLabel, "SAP ID": x.id, "ชื่อ": x.name, "เครดิต": x.credits }));
-  }
-
-  document.getElementById("exportBtn").addEventListener("click", async () => {
-    const exportBtn = document.getElementById("exportBtn");
-    const originalLabel = exportBtn.textContent;
-    exportBtn.disabled = true;
-    exportBtn.textContent = "⏳ กำลังเตรียมไฟล์...";
-    try {
-      const nameMap = await fetchNameLookupMap();
-      const { list, monday, sunday } = getWeeklyReportPlayers();
-
-      const rows = list.map(p => ({
-        "SAP ID": p.playerId,
-        "ชื่อ": nameMap.get(String(p.playerId)) || p.name,
-        "สถานะ": STATUS_LABEL[p.status] || p.status,
-        "รอบ": `${roundsDoneOf(p)}/${p.roundsRequired}`,
-        "จุดที่": p.currentStep,
-        "เครดิต": p.credit,
-        "วันที่": formatDateSafe(p.date, p.startTime),
-        "เริ่ม": formatTime(p.startTime),
-        "สิ้นสุด": formatTime(p.finishTime),
-        "ใช้เวลา": formatDuration(p.durationMs)
-      }));
-
-      const wb = XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rows), "รายงานผล");
-
-      const creditRows = buildWeeklyCreditRows(nameMap);
-      if (creditRows.length) {
-        XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(creditRows), "เครดิตรายสัปดาห์");
-      }
-
-      XLSX.writeFile(wb, `checkpointrunner-${toFileDateStr(monday)}-${toFileDateStr(sunday)}.xlsx`);
-
-      if (nameMap.size === 0) {
-        alert("Export สำเร็จ แต่โหลดฐานข้อมูลชื่อกลางไม่สำเร็จ — ใช้ชื่อที่ผู้เล่นกรอกไว้แทนไปก่อน\n\nสาเหตุ: " + (lastNameLookupError || "ไม่ทราบสาเหตุ (ไม่พบข้อมูลใดๆ ในชีต)"));
-      }
-    } catch (e) {
-      alert("Export ไม่สำเร็จ: " + e.message);
-    } finally {
-      exportBtn.disabled = false;
-      exportBtn.textContent = originalLabel;
-    }
+  $("chips").addEventListener("click", (e) => {
+    const b = e.target.closest("button[data-mv]"); if (!b) return;
+    const i = Number(b.dataset.i);
+    if (b.dataset.mv === "del") picked.splice(i, 1);
+    else { const j = b.dataset.mv === "up" ? i - 1 : i + 1; [picked[i], picked[j]] = [picked[j], picked[i]]; }
+    renderChips();
   });
+  $("addCpBtn").addEventListener("click", () => {
+    const id = $("cpPicker").value; showFormMsg("");
+    if (!id) return;
+    if (picked.includes(id)) return showFormMsg("จุดนี้อยู่ในเส้นทางแล้ว (ห้ามซ้ำ)", true);
+    if (picked.length >= limits.maxCps) return showFormMsg(`เลือกได้ไม่เกิน ${limits.maxCps} จุด`, true);
+    picked.push(id); renderChips();
+  });
+  function showFormMsg(t, isErr) {
+    const e = $("formError"), s = $("formSuccess");
+    e.style.display = isErr && t ? "block" : "none"; s.style.display = !isErr && t ? "block" : "none";
+    (isErr ? e : s).textContent = t;
+  }
+  function openForm(r) {
+    editingId = r ? r.id : null;
+    $("formTitle").textContent = r ? `แก้ไขเส้นทาง ${r.id}` : "เพิ่มเส้นทางใหม่";
+    $("rName").value = r ? r.name : ""; $("rLaps").value = r ? String(r.laps) : "3";
+    picked = r ? r.cps.slice() : []; renderChips(); showFormMsg("");
+    $("formCard").classList.remove("hidden"); $("formCard").scrollIntoView({ behavior: "smooth" });
+  }
+  $("newRouteBtn").addEventListener("click", () => openForm(null));
+  $("cancelFormBtn").addEventListener("click", () => $("formCard").classList.add("hidden"));
+  $("saveRouteBtn").addEventListener("click", async () => {
+    showFormMsg("");
+    const name = $("rName").value.trim();
+    if (!name) return showFormMsg("ใส่ชื่อเส้นทางก่อน", true);
+    if (picked.length < limits.minCps || picked.length > limits.maxCps) return showFormMsg(`เส้นทางต้องมี ${limits.minCps}-${limits.maxCps} จุด`, true);
+    const btn = $("saveRouteBtn"); btn.disabled = true; btn.textContent = "กำลังบันทึก...";
+    try {
+      const d = await post({ action: "saveRoute", id: editingId || "", name, laps: $("rLaps").value, cps: picked.join(",") });
+      if (!d.success) showFormMsg(busyMsg(d), true);
+      else { showFormMsg("บันทึกแล้ว"); await reloadRoutes(); setTimeout(() => $("formCard").classList.add("hidden"), 700); }
+    } catch (e) { showFormMsg(e.message, true); }
+    btn.disabled = false; btn.textContent = "💾 บันทึกเส้นทาง";
+  });
+
+  // ---------- รายงาน ----------
+  const STATUS_TH = { playing: "กำลังเล่น", break: "พักรอบ", success: "ผ่านภารกิจ", failed: "หมดเวลา" };
+  const fmtT = (ms) => ms ? new Date(ms).toLocaleTimeString("th-TH", { hour: "2-digit", minute: "2-digit" }) : "-";
+  async function loadReport() {
+    $("refreshBtn").disabled = true;
+    try {
+      const d = await jsonp({ action: "listRunnerPlayers", adminCode: ADMIN_CODE }, 30000);
+      if (d.success) { players = d.players; renderReport(); } else alert(d.error || "โหลดรายงานไม่สำเร็จ");
+    } catch (e) { alert(e.message); }
+    $("refreshBtn").disabled = false;
+  }
+  function renderReport() {
+    const q = $("searchInput").value.trim().toLowerCase(), st = $("statusFilter").value, dt = $("dateFilter").value;
+    const rows = players.filter(p => (st === "all" || p.status === st) && (!dt || p.date === dt) &&
+      (!q || p.playerId.toLowerCase().includes(q) || String(p.name).toLowerCase().includes(q))).reverse();
+    const cnt = (s) => rows.filter(r => r.status === s).length;
+    $("summaryRow").innerHTML = [["ทั้งหมด", rows.length], ["ผ่าน", cnt("success")], ["กำลังเล่น", cnt("playing") + cnt("break")], ["หมดเวลา", cnt("failed")],
+      ["เครดิตรวม", rows.reduce((a, r) => a + r.credits, 0)]].map(([l, n]) => `<div class="summary-chip"><div class="num">${n}</div><div class="lbl">${l}</div></div>`).join("");
+    $("tableBody").innerHTML = rows.map(p => `<tr><td>${esc(p.playerId)}</td><td>${esc(p.name)}</td>
+      <td><span class="status-pill status-${p.status === "break" ? "playing" : p.status}">${STATUS_TH[p.status] || p.status}</span></td>
+      <td>${esc(p.routeName || p.routeId)}</td><td>${p.lap}/${p.laps}</td><td>${p.checkins}</td><td>${p.credits}</td>
+      <td>${esc(p.date)}</td><td>${fmtT(p.startTime)}</td><td>${fmtT(p.finishTime)}</td><td class="caption-cell">${esc(p.caption)}</td></tr>`).join("");
+  }
+  ["searchInput", "statusFilter", "dateFilter"].forEach(id => $(id).addEventListener("input", renderReport));
+  $("refreshBtn").addEventListener("click", loadReport);
 </script>
 </body>
 </html>
