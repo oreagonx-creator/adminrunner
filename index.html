@@ -155,6 +155,23 @@
   .toggle-pill{ width:auto; padding:5px 12px; font-size:12px; border-radius:20px; margin:0; }
   .toggle-pill.on{ background:#D9F2E4; color:var(--green); }
   .toggle-pill.off{ background:#EEF1F5; color:var(--ink-dim); }
+  textarea{
+    width:100%; padding:12px 14px; border-radius:12px; border:1px solid var(--card-line); background:#EDF3FA;
+    color:var(--ink); font-size:15px; font-family:inherit; margin-bottom:8px; resize:vertical;
+  }
+  textarea:focus{ outline:2px solid var(--teal); outline-offset:1px; }
+  .status-box{ border-radius:12px; padding:11px 13px; font-size:13.5px; font-weight:700; line-height:1.55; margin-bottom:16px; }
+  .status-box.ok{ background:#D9F2E4; color:#1E7A4D; }
+  .status-box.try{ background:#E3EEFB; color:#245A9A; }
+  .status-box.off{ background:#EEF1F5; color:#5A6B7D; }
+  .status-box.wait{ background:#FBE9C8; color:#8A5A12; }
+  .mode-card{ display:flex; gap:10px; align-items:flex-start; border:2px solid var(--card-line); border-radius:14px; padding:12px; margin-bottom:8px; background:#fff; cursor:pointer; }
+  .mode-card input{ width:auto; margin:4px 0 0; flex-shrink:0; }
+  .mode-card.sel{ border-color:var(--teal); background:var(--teal-dim); }
+  .mode-card b{ font-size:14.5px; }
+  .mode-card span{ font-size:12.5px; color:var(--ink-dim); line-height:1.5; display:block; margin-top:2px; }
+  .route-problem{ margin-top:6px; font-size:12.5px; font-weight:700; color:var(--red); line-height:1.5; }
+  .small-note{ font-size:12px; color:var(--ink-dim); line-height:1.6; margin:0 0 12px; }
   .hidden{ display:none !important; }
 </style>
 </head>
@@ -171,6 +188,7 @@
 
   <div id="tabRow" class="tab-row hidden">
     <button id="tabRouteBtn" class="tab-btn active" type="button">🛣️ เส้นทาง (Route)</button>
+    <button id="tabConfigBtn" class="tab-btn" type="button">⚙️ เปิด/ปิด</button>
     <button id="tabReportBtn" class="tab-btn" type="button">📊 รายงาน</button>
   </div>
 
@@ -209,6 +227,41 @@
     </div>
   </div>
 
+  <!-- CONFIG TAB -->
+  <div id="configTab" class="hidden">
+    <div class="card">
+      <div id="cfgStatus" class="status-box off">กำลังโหลด...</div>
+      <label>โหมดการเล่น RUNNER</label>
+      <label class="mode-card" data-m="closed"><input type="radio" name="cfgMode" value="closed"><div><b>🔒 ปิด</b><span>ไม่มีใครเริ่มเกมใหม่ได้ (คนที่กำลังเล่นอยู่ เล่นต่อจนจบได้)</span></div></label>
+      <label class="mode-card" data-m="trial"><input type="radio" name="cfgMode" value="trial"><div><b>🧪 ทดลอง</b><span>เริ่มเกมได้เฉพาะ SAP ID ในรายชื่อทดลองด้านล่าง เข้าผ่านลิงก์ runner ตรงๆ (การ์ดบนเกมหลักยังล็อกอยู่)</span></div></label>
+      <label class="mode-card" data-m="open"><input type="radio" name="cfgMode" value="open"><div><b>🟢 เปิดทุกคน</b><span>ทุกคนเล่นได้ และการ์ด RUNNER บนเกมหลักจะปลดล็อก (อาจช้าได้สูงสุด 5 นาทีตามแคช)</span></div></label>
+
+      <div id="dateBox" style="margin-top:14px;">
+        <label>ช่วงวันที่เปิดทุกคน (ไม่บังคับ — ใช้เฉพาะโหมด "เปิดทุกคน" ว่าง = เปิดถาวร)</label>
+        <div class="toolbar">
+          <input id="cfgFrom" type="date" style="flex:1; min-width:130px; margin-bottom:0;">
+          <input id="cfgUntil" type="date" style="flex:1; min-width:130px; margin-bottom:0;">
+        </div>
+        <p class="small-note" style="margin-top:6px;">ซ้าย = วันที่เริ่มเปิด · ขวา = วันสุดท้ายที่เปิด (นับตามเวลาไทย)</p>
+      </div>
+      <div id="cfgError" class="msg error"></div>
+      <div id="cfgSuccess" class="msg success"></div>
+      <button id="saveCfgBtn" class="btn-primary" type="button">💾 บันทึกโหมด</button>
+    </div>
+
+    <div class="card">
+      <label for="allowText">รายชื่อทดลอง (SAP ID 8 หลักขึ้นต้น 100 คั่นด้วยบรรทัดใหม่ คอมมา หรือเว้นวรรค)</label>
+      <textarea id="allowText" rows="8" placeholder="10012345&#10;10023456"></textarea>
+      <p id="allowCount" class="small-note">0 คน</p>
+      <div id="allowError" class="msg error"></div>
+      <div id="allowSuccess" class="msg success"></div>
+      <button id="saveAllowBtn" class="btn-primary" type="button">💾 บันทึกรายชื่อทดลอง</button>
+    </div>
+    <div class="card small-note">
+      สวิตช์บล็อกเฉพาะ "การเริ่มเกมใหม่" ไม่กระทบคนที่กำลังเล่นอยู่ · ถ้าอ่านค่าสวิตช์ไม่ได้ ระบบถือว่าปิดไว้ก่อน
+    </div>
+  </div>
+
   <!-- REPORT TAB -->
   <div id="reportTab" class="card hidden">
     <div class="summary-row" id="summaryRow"></div>
@@ -223,7 +276,7 @@
     <div class="toolbar"><button id="refreshBtn" class="btn-primary">🔄 รีเฟรช</button></div>
     <div class="table-scroll">
       <table>
-        <thead><tr><th>SAP ID</th><th>ชื่อ</th><th>สถานะ</th><th>เส้นทาง</th><th>รอบ</th><th>เช็คอิน</th><th>เครดิต</th><th>วันที่</th><th>เริ่ม</th><th>จบ</th><th>แคปชั่น</th></tr></thead>
+        <thead><tr><th>SAP ID</th><th>ชื่อ</th><th>ชื่อทางการ</th><th>สถานะ</th><th>เส้นทาง</th><th>รอบ</th><th>เช็คอิน</th><th>เครดิต</th><th>วันที่</th><th>เริ่ม</th><th>จบ</th><th>แคปชั่น</th></tr></thead>
         <tbody id="tableBody"></tbody>
       </table>
     </div>
@@ -235,6 +288,8 @@
   const RUNNER_API_URL = "https://script.google.com/macros/s/AKfycbxAH5QVEpQPXYHSRV3s47o0oqfT_GEO-PgYfFVzOEH7H9LUIDEpUGVxWW74BBwnOr4R/exec";
   let ADMIN_CODE = "";
   let routes = [], checkpoints = [], limits = { minCps: 3, maxCps: 4, minLaps: 3, maxLaps: 5 }, maxRoutes = 5;
+  let cpSource = "";
+  let empLookup = "";
   let editingId = null, picked = [], players = [];
   const $ = (id) => document.getElementById(id);
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -271,6 +326,7 @@
       const c = await jsonp({ action: "listCheckpoints" });
       checkpoints = c.checkpoints || [];
       fillPicker();
+      renderRoutes(); // วาดซ้ำหลังได้รายชื่อจุดแล้ว (ไม่งั้นจะขึ้น "ไม่พบในชีต")
       showTab("route");
     } catch (e) { $("gateError").textContent = e.message; $("gateError").style.display = "block"; }
   });
@@ -278,26 +334,33 @@
 
   function showTab(t) {
     $("routeTab").classList.toggle("hidden", t !== "route");
+    $("configTab").classList.toggle("hidden", t !== "config");
     $("reportTab").classList.toggle("hidden", t !== "report");
     $("tabRouteBtn").classList.toggle("active", t === "route");
+    $("tabConfigBtn").classList.toggle("active", t === "config");
     $("tabReportBtn").classList.toggle("active", t === "report");
     if (t === "report") loadReport();
+    if (t === "config") loadConfig();
   }
   $("tabRouteBtn").addEventListener("click", () => showTab("route"));
+  $("tabConfigBtn").addEventListener("click", () => showTab("config"));
   $("tabReportBtn").addEventListener("click", () => showTab("report"));
 
   // ---------- Route ----------
   function applyRoutes(d) {
-    routes = d.routes || []; maxRoutes = d.maxRoutes || 5; limits = d.limits || limits;
+    routes = d.routes || []; maxRoutes = d.maxRoutes || 5; limits = d.limits || limits; cpSource = d.checkpointSource || "";
     renderRoutes();
   }
   const cpName = (id) => (checkpoints.find(c => c.id === id) || {}).name || id + " (ไม่พบในชีต)";
 
   function renderRoutes() {
-    const active = routes.filter(r => r.active).length;
-    $("routeCount").textContent = `เส้นทาง ${routes.length}/${maxRoutes} · เปิดใช้งาน ${active}`;
+    const active = routes.filter(r => r.active && r.usable !== false).length;
+    $("routeCount").textContent = `เส้นทาง ${routes.length}/${maxRoutes} · ใช้งานได้ ${active}`;
     const warn = $("routeWarn");
-    if (active < 2) { warn.textContent = `ตอนนี้เปิดใช้ ${active} เส้นทาง แนะนำให้เปิดอย่างน้อย 2 เส้น เพื่อให้ระบบสุ่มได้`; warn.classList.remove("hidden"); }
+    const notes = [];
+    if (active < 2) notes.push(`ตอนนี้ใช้งานได้ ${active} เส้นทาง แนะนำให้เปิดใช้อย่างน้อย 2 เส้น เพื่อให้ระบบสุ่มได้`);
+    if (cpSource === "local") notes.push("ตอนนี้ใช้จุดจากแท็บ Checkpoints ของชีต RUNNER เอง (เปิดชีตหลักไม่ได้) ตรวจสิทธิ์ของเจ้าของสคริปต์");
+    if (notes.length) { warn.innerHTML = notes.map(esc).join("<br>"); warn.classList.remove("hidden"); }
     else warn.classList.add("hidden");
     $("newRouteBtn").disabled = routes.length >= maxRoutes;
     $("newRouteBtn").textContent = routes.length >= maxRoutes ? `มีเส้นทางครบ ${maxRoutes} เส้นแล้ว` : "➕ เพิ่มเส้นทางใหม่";
@@ -308,6 +371,9 @@
           <button class="toggle-pill ${r.active ? "on" : "off"}" data-act="toggle" data-id="${esc(r.id)}">${r.active ? "เปิดใช้งาน" : "ปิดอยู่"}</button>
         </div>
         <div class="route-meta">${r.laps} รอบ · ${r.cps.length} จุด<br>${r.cps.map((id, i) => `${i + 1}. ${esc(cpName(id))}`).join("<br>")}</div>
+        ${(r.missing && r.missing.length) || (r.inactive && r.inactive.length) ? `<div class="route-problem">⚠️ ใช้งานไม่ได้ ระบบจะไม่สุ่มเส้นนี้ให้ผู้เล่น: ${[
+          r.missing && r.missing.length ? "ไม่พบจุด " + r.missing.map(esc).join(", ") + " ในชีต" : "",
+          r.inactive && r.inactive.length ? "จุด " + r.inactive.map(esc).join(", ") + " ถูกปิดในชีตหลัก" : ""].filter(Boolean).join(" · ")}</div>` : ""}
         <div class="route-actions">
           <button class="btn-light" data-act="edit" data-id="${esc(r.id)}">✏️ แก้ไข</button>
           <button class="btn-danger" data-act="delete" data-id="${esc(r.id)}">🗑️ ลบ</button>
@@ -337,7 +403,7 @@
   async function reloadRoutes() { applyRoutes(await jsonp({ action: "listRoutes", adminCode: ADMIN_CODE })); }
 
   function fillPicker() {
-    $("cpPicker").innerHTML = checkpoints.map(c => `<option value="${esc(c.id)}">${esc(c.id)} · ${esc(c.name)}${c.active ? "" : " (ปิดอยู่)"}</option>`).join("");
+    $("cpPicker").innerHTML = checkpoints.map(c => `<option value="${esc(c.id)}" ${c.active ? "" : "disabled"}>${esc(c.id)} · ${esc(c.name)}${c.active ? "" : " (ปิดอยู่ ใช้ไม่ได้)"}</option>`).join("");
   }
   function renderChips() {
     $("chips").innerHTML = picked.length ? picked.map((id, i) => `
@@ -389,6 +455,68 @@
     btn.disabled = false; btn.textContent = "💾 บันทึกเส้นทาง";
   });
 
+  // ---------- เปิด/ปิด ----------
+  let cfgLoaded = false;
+  const fmtDateTh = (iso) => { const d = new Date(iso + "T00:00:00"); return isNaN(d.getTime()) ? iso : d.toLocaleDateString("th-TH", { day: "numeric", month: "long", year: "numeric" }); };
+  function cfgMsg(id, t) { const e = $(id); e.style.display = t ? "block" : "none"; e.textContent = t || ""; }
+  function selectedMode() { const r = document.querySelector('input[name="cfgMode"]:checked'); return r ? r.value : ""; }
+  function syncModeCards() {
+    document.querySelectorAll(".mode-card").forEach(c => c.classList.toggle("sel", c.dataset.m === selectedMode()));
+    $("dateBox").classList.toggle("hidden", selectedMode() !== "open");
+  }
+  document.querySelectorAll('input[name="cfgMode"]').forEach(r => r.addEventListener("change", syncModeCards));
+  const parseIds = (t) => [...new Set(String(t).split(/[\s,;]+/).filter(x => /^100\d{5}$/.test(x)))];
+  $("allowText").addEventListener("input", () => {
+    const raw = String($("allowText").value).split(/[\s,;]+/).filter(Boolean);
+    const ok = parseIds($("allowText").value).length;
+    $("allowCount").textContent = `${ok} คน` + (raw.length - ok > 0 && raw.length ? ` · มี ${raw.length - ok} รายการที่ไม่ใช่ SAP ID 8 หลักขึ้นต้น 100 หรือซ้ำ (จะถูกข้าม)` : "");
+  });
+  function renderCfgStatus(d) {
+    const box = $("cfgStatus"); let cls = "off", txt = "";
+    if (d.effective === "open") { cls = "ok"; txt = "🟢 เปิดทุกคนอยู่" + (d.openUntil ? ` (ถึงวันที่ ${fmtDateTh(d.openUntil)})` : " (ไม่กำหนดวันสิ้นสุด)"); }
+    else if (d.effective === "trial") { cls = "try"; txt = `🧪 โหมดทดลอง — เล่นได้เฉพาะรายชื่อทดลอง ${d.allowlist ? d.allowlist.length : 0} คน`; }
+    else if (d.reason === "before") { cls = "wait"; txt = `⏳ ตั้งเปิดไว้แล้ว จะเปิดวันที่ ${fmtDateTh(d.openFrom)} (ตอนนี้ปิดอยู่)`; }
+    else if (d.reason === "after") { cls = "off"; txt = `🔒 หมดช่วงเปิดแล้ว (สิ้นสุด ${fmtDateTh(d.openUntil)}) ตอนนี้ปิดอยู่`; }
+    else { cls = "off"; txt = "🔒 ปิดอยู่ ยังไม่มีใครเริ่มเกมใหม่ได้"; }
+    box.className = "status-box " + cls; box.textContent = txt;
+  }
+  async function loadConfig() {
+    cfgMsg("cfgError", ""); cfgMsg("cfgSuccess", ""); cfgMsg("allowError", ""); cfgMsg("allowSuccess", "");
+    try {
+      const d = await jsonp({ action: "listConfig", adminCode: ADMIN_CODE });
+      if (!d.success) { cfgMsg("cfgError", d.error || "โหลดค่าไม่สำเร็จ"); return; }
+      renderCfgStatus(d);
+      const r = document.querySelector(`input[name="cfgMode"][value="${d.mode}"]`); if (r) r.checked = true;
+      $("cfgFrom").value = d.openFrom || ""; $("cfgUntil").value = d.openUntil || "";
+      $("allowText").value = (d.allowlist || []).join("\n"); $("allowText").dispatchEvent(new Event("input"));
+      syncModeCards(); cfgLoaded = true;
+    } catch (e) { cfgMsg("cfgError", e.message); }
+  }
+  $("saveCfgBtn").addEventListener("click", async () => {
+    cfgMsg("cfgError", ""); cfgMsg("cfgSuccess", "");
+    const mode = selectedMode();
+    if (!mode) return cfgMsg("cfgError", "เลือกโหมดก่อน");
+    const from = $("cfgFrom").value, until = $("cfgUntil").value;
+    if (mode === "open" && !confirm("เปิดให้ทุกคนเล่นโหมด RUNNER ใช่ไหม?" + (from ? `\nเริ่ม ${fmtDateTh(from)}` : "") + (until ? `\nถึง ${fmtDateTh(until)}` : "\nไม่กำหนดวันสิ้นสุด"))) return;
+    const btn = $("saveCfgBtn"); btn.disabled = true; btn.textContent = "กำลังบันทึก...";
+    try {
+      const d = await post({ action: "setConfig", mode, openFrom: mode === "open" ? from : "", openUntil: mode === "open" ? until : "" });
+      if (!d.success) cfgMsg("cfgError", busyMsg(d));
+      else { cfgMsg("cfgSuccess", "บันทึกแล้ว มีผลทันทีที่เซิร์ฟเวอร์ (การ์ดบนเกมหลักอัปเดตภายใน 5 นาที)"); await loadConfig(); cfgMsg("cfgSuccess", "บันทึกแล้ว มีผลทันทีที่เซิร์ฟเวอร์ (การ์ดบนเกมหลักอัปเดตภายใน 5 นาที)"); }
+    } catch (e) { cfgMsg("cfgError", e.message); }
+    btn.disabled = false; btn.textContent = "💾 บันทึกโหมด";
+  });
+  $("saveAllowBtn").addEventListener("click", async () => {
+    cfgMsg("allowError", ""); cfgMsg("allowSuccess", "");
+    const btn = $("saveAllowBtn"); btn.disabled = true; btn.textContent = "กำลังบันทึก...";
+    try {
+      const d = await post({ action: "setAllowlist", ids: $("allowText").value });
+      if (!d.success) cfgMsg("allowError", busyMsg(d));
+      else cfgMsg("allowSuccess", `บันทึก ${d.saved} คน` + (d.rejectedCount ? ` · ข้าม ${d.rejectedCount} รายการที่ไม่ใช่ SAP ID ที่ถูกต้อง` : ""));
+    } catch (e) { cfgMsg("allowError", e.message); }
+    btn.disabled = false; btn.textContent = "💾 บันทึกรายชื่อทดลอง";
+  });
+
   // ---------- รายงาน ----------
   const STATUS_TH = { playing: "กำลังเล่น", break: "พักรอบ", success: "ผ่านภารกิจ", failed: "หมดเวลา" };
   const fmtT = (ms) => ms ? new Date(ms).toLocaleTimeString("th-TH", { hour: "2-digit", minute: "2-digit" }) : "-";
@@ -396,7 +524,7 @@
     $("refreshBtn").disabled = true;
     try {
       const d = await jsonp({ action: "listRunnerPlayers", adminCode: ADMIN_CODE }, 30000);
-      if (d.success) { players = d.players; renderReport(); } else alert(d.error || "โหลดรายงานไม่สำเร็จ");
+      if (d.success) { players = d.players; empLookup = d.employeeLookup; renderReport(); } else alert(d.error || "โหลดรายงานไม่สำเร็จ");
     } catch (e) { alert(e.message); }
     $("refreshBtn").disabled = false;
   }
@@ -407,7 +535,7 @@
     const cnt = (s) => rows.filter(r => r.status === s).length;
     $("summaryRow").innerHTML = [["ทั้งหมด", rows.length], ["ผ่าน", cnt("success")], ["กำลังเล่น", cnt("playing") + cnt("break")], ["หมดเวลา", cnt("failed")],
       ["เครดิตรวม", rows.reduce((a, r) => a + r.credits, 0)]].map(([l, n]) => `<div class="summary-chip"><div class="num">${n}</div><div class="lbl">${l}</div></div>`).join("");
-    $("tableBody").innerHTML = rows.map(p => `<tr><td>${esc(p.playerId)}</td><td>${esc(p.name)}</td>
+    $("tableBody").innerHTML = rows.map(p => `<tr><td>${esc(p.playerId)}</td><td>${esc(p.name)}</td><td>${empLookup !== "ok" ? "-" : (p.idFound ? esc(p.officialName) : '<span style="color:var(--red);font-weight:700;">⚠️ ไม่พบ ID</span>')}</td>
       <td><span class="status-pill status-${p.status === "break" ? "playing" : p.status}">${STATUS_TH[p.status] || p.status}</span></td>
       <td>${esc(p.routeName || p.routeId)}</td><td>${p.lap}/${p.laps}</td><td>${p.checkins}</td><td>${p.credits}</td>
       <td>${esc(p.date)}</td><td>${fmtT(p.startTime)}</td><td>${fmtT(p.finishTime)}</td><td class="caption-cell">${esc(p.caption)}</td></tr>`).join("");
